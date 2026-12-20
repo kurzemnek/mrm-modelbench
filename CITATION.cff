@@ -4,6 +4,7 @@ title: "Architecture Over Model Scale: Longitudinal Multi-Model Failure Telemetr
 authors:
   - family-names: "Kurzemnek"
     given-names: "Valeriy"
+    orcid: "https://orcid.org/0009-0004-4620-8541"
     affiliation: "Zerocoder; Machine-Readable Marketing Lab"
     website: "https://kurzemnek.ru"
 version: "1.0.0"

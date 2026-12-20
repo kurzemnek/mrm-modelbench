@@ -1,5 +1,7 @@
 # MRM-ModelBench v1.0 & 24.00B-Token Multi-Model Production Telemetry
 
+> **Author & Academic Index (`Valeriy Kurzemnek`):** [ORCID `0009-0004-4620-8541`](https://orcid.org/0009-0004-4620-8541) · [Google Scholar](https://scholar.google.com/citations?user=Uky5-0kAAAAJ) · [SSRN Author `14392028`](https://papers.ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id=14392028) · [SSRN Abstract `7848180`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7848180)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25442901.svg)](https://doi.org/10.5281/zenodo.25442901) [![Version DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25452123.svg)](https://doi.org/10.5281/zenodo.25452123) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT) [![MRM Standard](https://img.shields.io/badge/Standard-MRM%20v2.0-0284c7)](https://kurzemnek.ru/method)
 
 > **Paper III in the Machine-Readable Marketing (MRM v2.0) Working Paper Series** — CERN Zenodo Preprint DOI: [`10.5281/zenodo.25452123`](https://doi.org/10.5281/zenodo.25452123) (Permanent Concept DOI: [`10.5281/zenodo.25442901`](https://doi.org/10.5281/zenodo.25442901))  
