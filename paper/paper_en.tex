@@ -1,0 +1,163 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{url}
+
+\title{\textbf{Architecture Over Model Scale: Longitudinal Multi-Model Failure Telemetry (24.00B Tokens) and Cross-Frontier Evaluation of Machine-Readable Marketing (\texttt{MRM-ModelBench v1.0})}}
+\author{Valeriy Kurzemnek \\ \small Chief Marketing Officer, Zerocoder; Machine-Readable Marketing Lab (\url{https://kurzemnek.ru/method})}
+\date{December 20, 2026 $\cdot$ Working Paper MRM-WP-2026-03-v1.0 $\cdot$ CERN Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25452123}{10.5281/zenodo.25452123}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We audit 23,997,587,060 strictly deduplicated production tokens (24.00B tokens across 127,381 interactive agent steps, 10,157 non-zero multi-turn dialogue turns, and 4,561 non-zero stateless HTTP API calls [+2 zero-token records] = 142,099 strictly non-zero LLM events) across four model ecosystems in 2026 alongside 230 production postmortem cards (229 \texttt{wired\_to} targets across 229 cards), and introduce \textbf{MRM-ModelBench v1.0} ($N=45$ tasks across all three MRM pillars $\times 2$ regimes $\times 5$ model-harness configurations = 450 double-blind runs, 1,350 pure-SQL-verified field checks). In production logs, 94.50\%--98.11\% of interactive/cron input tokens re-read growing session caches (22.06\% [15/68] cron invocation abort rate across 64 calendar days), while exactly \textbf{90.00\% (207/230)} of operational incidents stem from arithmetic/attribution drift (48.26\%) and silent API/schema no-ops (41.74\%); factual errors drive 87.63\% (85/97) of Fresh-Context Judge rejections. On \texttt{MRM-ModelBench v1.0}, \textbf{Google Gemini Frontier (High)}, \textbf{Google Gemini Flash}, and \textbf{Z.ai GLM-5 Thinking} (at a 12,288-token cap, where MRM v2.0 cuts output tokens by $-39.38\%$ and latency by $-31.89\%$) co-achieve the 100.00\% MRM v2.0 ceiling (100.00\% unconstrained prompt-faithful accuracy; 0.00\% critical failures). On independent per-regime exact McNemar tests ($N=45$), they significantly outperform compact Gemini Flash-Lite (6--0, $p=0.031250$) and default \texttt{codex exec} CLI (12--0, $p=0.000488$) in Regime~$U$, while MRM v2.0 closes Flash-Lite's gap to parity (2--0, $p=0.500000$) and lifts compact \textbf{Gemini Flash-Lite + MRM v2.0} (95.56\%) above every unconstrained frontier configuration (max 84.44\%, scenario-cluster sign $p=0.002350$, $5\times 45$ matrix McNemar $p=1.60e-11$).
+\end{abstract}
+
+\section{Introduction \& Measurement Frames}
+Compound AI architecture \cite{zaharia2024compound} and interactive agent benchmarks \cite{liu2024agentbench,jimenez2024swebench,mialon2024gaia,yao2024taubench} highlight the gap between static chat fluency and multi-step operational reliability \cite{huang2024selfcorrect,liu2024lostinmiddle,snell2024testtime}. Extending Papers~I and~II of the Machine-Readable Marketing (MRM v2.0) series \cite{kurzemnek2026mrmguardbench,kurzemnek2026mrmwebbench,kurzemnek2026mrmstandard}, we audit five non-overlapping row-level SHA-256 anonymized frames extracted at \texttt{2026-12-20T12:43:00Z}: Stream~1 (OpenAI GPT Codex CLI, active sessions \texttt{2026-10-07..2026-12-05}, +29 zero-token records through \texttt{2026-12-18}), Stream~2 (115 project CLI JSONL transcripts, \texttt{2026-11-09..2026-12-09}), Stream~3 (Goliath monolithic cron, \texttt{2026-07-20..2026-10-01}, 69 raw CSV rows deduplicated to 68 invocations across 64 calendar days by removing 1 exact duplicate \texttt{2026-09-25} row), Streams~4--5 (Prometheus Lite DeepSeek-V3 \texttt{2026-10-28..2026-12-13} and 230 \texttt{type: learning} postmortems), and controlled benchmark \texttt{MRM-ModelBench v1.0} ($N=45$, 450 blind runs).
+
+\section{Longitudinal Multi-Model Telemetry (24.00B Tokens)}
+Table~\ref{tab:prod} and Figures~\ref{fig:cache}--\ref{fig:tax} summarize 23,997,587,060 deduplicated tokens. Monolithic histories spend 94.50\%--98.11\% of input tokens re-reading cached context (Goliath cron: 97.85\% of input, 97.11\% of total; mean 10,478,352 tokens / \$9.71 across 54 active runs, 8,321,044 tokens / \$7.71 across all 68 invocations, peak \texttt{2026-09-28} at 179 turns and 29,336,631 tokens [\$25.66], 22.06\% [15/68] abort rate), whereas Stream~4 stateless calls average 15,834 tokens across 4,561 non-zero calls (15,827 across 4,563 logged calls; \$5.64 total). Across 230 postmortems, 207/230 (90.00\%) arise from M1 arithmetic/attribution drift (111/230 = 48.26\%) and M2 silent API/schema no-ops (96/230 = 41.74\%), vs.\ M3 hallucinations (18/230 = 7.83\%), M6 proxy traps (4/230 = 1.74\%), and M5 orchestration drift (1/230 = 0.43\%). In Stream~4 (632 drafts vs.\ 2,608 repairs = 4.13$\times$), deterministic \texttt{guard.py} flagged out-of-pack numbers on 245/572 (42.83\%) drafts, and Fresh-Context Judge rejected 97/563 (17.23\%) drafts (85/97 = 87.63\% on facts, alongside 383 inline fixes across 191 articles and 107 section rewrites across 68 articles).
+
+\begin{table*}[ht]
+\centering
+\caption{Row-Level Deduplicated Multi-Model Production Telemetry Across Four Ecosystems (24.00B Tokens)}
+\label{tab:prod}
+\scriptsize
+\begin{tabular}{llllp{2.3in}}
+\toprule
+Stream \& Window & Ecosystem & Non-Zero Events (+0-Tok) & Total Tokens & Cache-Read \% of Input \& Telemetry \\
+\midrule
+S1: CLI (act.\ 2026-10-07..2026-12-05) & OpenAI GPT (Codex CLI) & 127,381 steps (1,537 act.; +29 0-tok) & 22,059,298,361 & 98.11\% cached (28,990,953 reas.\ tok; 118,602 tools) \\
+S2a: Project CLI (2026-11-09..2026-12-09) & Historical Claude CLI & 4,600 turns & 1,181,321,457 & 97.62\% input cache read (115 JSONL logs) \\
+S2b: Cross-Harness (2026-11-09..2026-12-09) & OpenAI GPT Cross-Harness & 591 turns & 92,412,669 & 97.36\% input cache read \\
+S2c: Thinking CLI (2026-11-09..2026-12-09) & Z.ai GLM-5 Thinking & 336 turns & 26,503,351 & 94.50\% cache read; mean 1065.0 out tok/turn \\
+S3: Ad Cron (2026-07-20..2026-10-01) & Historical Claude Cron & 4,630 turns (54 act.; +14 0-tok) & 565,831,021 & 97.85\% cache read (\$524.54); 22.06\% (15/68) aborts \\
+S4: Editorial (2026-10-28..2026-12-13) & DeepSeek-V3 + Guard/Judge & 4,561 calls (+2 0-tok) & 72,220,201 & Stateless (\$5.64); 4.13$\times$ repair/draft; 42.83\% num flags \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[ht]
+\centering
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+Ecosystem & Input Cache-Reread Share \\
+\midrule
+OpenAI GPT (Codex CLI) & \rule{98.1pt}{4.5pt} 98.11\% \\
+Historical Claude Cron & \rule{97.8pt}{4.5pt} 97.85\% \\
+Historical Claude CLI & \rule{97.6pt}{4.5pt} 97.62\% \\
+OpenAI GPT Cross-Harness & \rule{97.4pt}{4.5pt} 97.36\% \\
+Z.ai GLM-5 Thinking CLI & \rule{94.5pt}{4.5pt} 94.50\% \\
+\bottomrule
+\end{tabular}
+\caption{Session Cache-Reread Share of Input Tokens Across 24.00B Tokens.}
+\label{fig:cache}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+Failure Class ($N=230$) & Postmortems (\%) \\
+\midrule
+M1: Arithmetic/Attribution Drift & \rule{96.5pt}{4.5pt} 111/230 (48.26\%) \\
+M2: Silent API/Schema No-Ops & \rule{83.5pt}{4.5pt} 96/230 (41.74\%) \\
+M3: Out-of-Source Hallucinations & \rule{15.7pt}{4.5pt} 18/230 (7.83\%) \\
+M6: Proxy Traps / Mode Collapse & \rule{3.5pt}{4.5pt} 4/230 (1.74\%) \\
+M5: Context/Orchestration Drift & \rule{1.5pt}{4.5pt} 1/230 (0.43\%) \\
+\bottomrule
+\end{tabular}
+\caption{Empirical Failure Taxonomy (90.00\% = M1 + M2).}
+\label{fig:tax}
+\end{figure}
+
+\section{MRM-ModelBench v1.0 Design \& Assumptions}
+\texttt{MRM-ModelBench v1.0} ($N=45$ tasks = 15 per MRM pillar; 30 Tier-1 structured tasks \texttt{MB-01..30} + 15 Tier-2 un-annotated multi-table CSV/HTML/JSON tasks \texttt{MB-31..45}; Pillar~I optimizes matured first-touch \texttt{OWN\_NEW Net Cash ROAS (\%)} on VAT-inclusive spend) evaluates 90 blind packets across Regime~$U$ (raw inputs) and Regime~$M$ (Full MRM v2.0 deterministic pre-aggregation, 1:1 Markdown + \texttt{@graph} JSON-LD, and mechanical \texttt{guard.py} JSON diffs with zero pre-filled labels) over 5 model-harness configurations (450 runs, 1,350 atomic field checks). A zero-import pure-SQLite verifier (\texttt{verify\_independent\_sqlite.py}) confirms 0.00 divergence. \textbf{Explicit Assumptions \& Sensitivity:} (1) \emph{Assumption~1} (single-fetch 32.0~KiB reader cap without JS hydration on 7 Pillar-II Regime-$U$ scenarios \texttt{MB-11..14,17..18,39}) accounts for the exact 7/45 = 15.56~pp gap between Regime-$U$ Business Resolution (84.44\%) and Prompt-Faithful Accuracy (100.00\%); (2) \emph{Assumption~2} (numeric tolerance $\pm 0.11$): tightening tolerance to $\pm 0.05$ changes 0/450 verdicts (387/450 Biz and 422/450 PF, 0.00~pp shift).
+
+\section{Cross-Model \& Model-Harness Results}
+Tables~\ref{tab:mb}--\ref{tab:pil} and Figures~\ref{fig:biz}--\ref{fig:t2} report 450 blind evaluations using 1-decimal Wilson 95\% CIs \cite{wilson1927probable} and exact paired McNemar tests \cite{mcnemar1947note}. Across the $5\times 45 = 225$ paired matrix, Full MRM v2.0 lifts Business Resolution from 76.44\% to 95.56\% (45 vs.\ 2, $p=1.60e-11$; scenario-clustered sign test across $N=45$: 15 improved vs.\ 2 decreased, 28 tied, $p=0.002350$) and Prompt-Faithful Accuracy from 92.00\% to 95.56\% ($p=0.038574$).
+
+\begin{table*}[ht]
+\centering
+\caption{MRM-ModelBench v1.0 ($N=45$, 450 Blind Runs Across 5 Model-Harness Configurations)}
+\label{tab:mb}
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+Model \& Invocation Harness & Biz $U$ [95\% CI] & Biz $M$ [95\% CI] & PF $U$ (T1|T2) & PF $M$ (T2) & Crit ($n=38$: $U\to M$) & MRM Lift (McNemar $p$) \\
+\midrule
+Google Gemini Frontier (High) (Read-only subagent (7--10 pkt/shard)) & 84.44\% [71.2,92.3] & 100.00\% [92.1,100.0] & 100.00\% (100.0|100.0) & 100.00\% (T2:100.0) & 0.00\%$\to$0.00\% & +15.56 ($p=0.015625$) \\
+Google Gemini Flash (Mid) (Read-only subagent (7--10 pkt/shard)) & 84.44\% [71.2,92.3] & 100.00\% [92.1,100.0] & 100.00\% (100.0|100.0) & 100.00\% (T2:100.0) & 0.00\%$\to$0.00\% & +15.56 ($p=0.015625$) \\
+Z.ai GLM-5 Frontier (Thinking) (Direct stateless API (1 pkt/call, cap 12,288)) & 84.44\% [71.2,92.3] & 100.00\% [92.1,100.0] & 100.00\% (100.0|100.0) & 100.00\% (T2:100.0) & 0.00\%$\to$0.00\% & +15.56 ($p=0.015625$) \\
+Google Gemini Flash-Lite (Compact) (Read-only subagent (7--10 pkt/shard)) & 71.11\% [56.6,82.3] & 95.56\% [85.2,98.8] & 86.67\% (93.3|73.3) & 95.56\% (T2:100.0) & 0.00\%$\to$0.00\% & +24.44 ($p=0.000977$) \\
+OpenAI GPT Frontier (Codex CLI) (Default codex exec CLI (1 pkt/call)) & 57.78\% [43.3,71.0] & 82.22\% [68.7,90.7] & 73.33\% (86.7|46.7) & 82.22\% (T2:66.7) & 7.89\%$\to$5.26\% & +24.44 ($p=0.007385$) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[ht]
+\centering
+\caption{Business Resolution by MRM Pillar ($n=15$ Each, $U\to M$)}
+\label{tab:pil}
+\scriptsize
+\begin{tabular}{lccc}
+\toprule
+Model & P1 Ad-Spend & P2 Web (PF $U$) & P3 Audit \\
+\midrule
+Google Gemini Frontier (High) & 100.0\%$\to$100.0\% & 53.3\% (PF 100.0\%)$\to$100.0\% & 100.0\%$\to$100.0\% \\
+Google Gemini Flash (Mid) & 100.0\%$\to$100.0\% & 53.3\% (PF 100.0\%)$\to$100.0\% & 100.0\%$\to$100.0\% \\
+Z.ai GLM-5 Frontier (Thinking) & 100.0\%$\to$100.0\% & 53.3\% (PF 100.0\%)$\to$100.0\% & 100.0\%$\to$100.0\% \\
+Google Gemini Flash-Lite (Compact) & 93.3\%$\to$100.0\% & 53.3\% (PF 100.0\%)$\to$100.0\% & 66.7\%$\to$86.7\% \\
+OpenAI GPT Frontier (Codex CLI) & 66.7\%$\to$86.7\% & 53.3\% (PF 100.0\%)$\to$100.0\% & 53.3\%$\to$60.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\scriptsize
+\begin{tabular}{lll}
+\toprule
+Model & Regime $U$ Biz & Regime $M$ Biz \\
+\midrule
+Google Gemini Frontier (High) & \rule{97.1pt}{4.5pt} 84.44\% & \rule{115.0pt}{4.5pt} 100.00\% \\
+Google Gemini Flash (Mid) & \rule{97.1pt}{4.5pt} 84.44\% & \rule{115.0pt}{4.5pt} 100.00\% \\
+Z.ai GLM-5 Frontier (Thinking) & \rule{97.1pt}{4.5pt} 84.44\% & \rule{115.0pt}{4.5pt} 100.00\% \\
+Google Gemini Flash-Lite (Compact) & \rule{81.8pt}{4.5pt} 71.11\% & \rule{109.9pt}{4.5pt} 95.56\% \\
+OpenAI GPT Frontier (Codex CLI) & \rule{66.4pt}{4.5pt} 57.78\% & \rule{94.6pt}{4.5pt} 82.22\% \\
+\bottomrule
+\end{tabular}
+\caption{End-to-End Business Resolution ($N=45$: $U$ vs.\ MRM v2.0).}
+\label{fig:biz}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\scriptsize
+\begin{tabular}{lll}
+\toprule
+Model & Tier-2 PF $U$ & Tier-2 PF $M$ \\
+\midrule
+Google Gemini Frontier (High) & \rule{115.0pt}{4.5pt} 100.00\% & \rule{115.0pt}{4.5pt} 100.00\% \\
+Google Gemini Flash (Mid) & \rule{115.0pt}{4.5pt} 100.00\% & \rule{115.0pt}{4.5pt} 100.00\% \\
+Z.ai GLM-5 Frontier (Thinking) & \rule{115.0pt}{4.5pt} 100.00\% & \rule{115.0pt}{4.5pt} 100.00\% \\
+Google Gemini Flash-Lite (Compact) & \rule{84.3pt}{4.5pt} 73.33\% & \rule{115.0pt}{4.5pt} 100.00\% \\
+OpenAI GPT Frontier (Codex CLI) & \rule{53.7pt}{4.5pt} 46.67\% & \rule{76.7pt}{4.5pt} 66.67\% \\
+\bottomrule
+\end{tabular}
+\caption{Tier-2 Un-Annotated Multi-Table Accuracy ($n=15$: $U$ vs.\ $M$).}
+\label{fig:t2}
+\end{figure}
+
+\section{Error Analysis, Efficiency \& Limitations}
+Compact Gemini Flash-Lite drops to 73.33\% on raw Tier-2 tables in $U$ (e.g., 7.3\% vs.\ weighted 8.7\% on \texttt{MB-41}; 145.1\% vs.\ 156.2\% on \texttt{MB-34}) before rebounding to 100.00\% on Tier~2 in $M$ (its sole 2 misses in $M$, \texttt{MB-25} and \texttt{MB-30}, still output exact \texttt{REJECT} and \texttt{defect\_class} with 0.00\% critical failures, returning \texttt{UNAVAILABLE} on the anchor). Default \texttt{codex exec} CLI averages 21607.7 input tokens (17,246--22,949) and 14.5 reasoning output tokens (78/90 calls with \texttt{reasoning\_tokens=0}), dropping to 46.67\% on Tier~2 in $U$ (57.78\% Biz) before MRM v2.0 lifts it by +24.44~pp (+11/45) to 82.22\% (13 $M$-only vs.\ 2 $U$-only [\texttt{MB-03}, \texttt{MB-30}], $p=0.007385$). Across 90 stateless API calls on Z.ai GLM-5 Thinking (\texttt{max\_tokens=12,288}), 24/90 (26.67\%) exceed 1,024 output tokens (15/45 in $U$ vs.\ 9/45 in $M$, max 4,764); MRM v2.0 cuts output tokens by $-39.38\%$ (53,385$\to$32,361), Tier-2 output tokens by $-55.12\%$ (1718.6$\to$771.3), and latency by $-31.89\%$ (13.48s$\to$9.18s). Limitations: Streams~1--4 are observational logs across heterogeneous workloads; benchmark cells compare complete model-harness configurations (Gemini subagent shards do not expose API token counters; \texttt{codex exec} reflects default CLI settings rather than direct API high reasoning effort); ceiling 45/45 CIs are [92.1\%, 100.0\%]. Code \& ledgers: \url{https://github.com/kurzemnek/mrm-modelbench}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

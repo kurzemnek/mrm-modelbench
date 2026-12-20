@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use MRM-ModelBench, the 24.00B-token multi-model failure taxonomy, or the Machine-Readable Marketing (MRM v2.0) standard, please cite this preprint."
+title: "Architecture Over Model Scale: Longitudinal Multi-Model Failure Telemetry (24.00B Tokens) and Cross-Frontier Evaluation of Machine-Readable Marketing (MRM-ModelBench v1.0)"
+authors:
+  - family-names: "Kurzemnek"
+    given-names: "Valeriy"
+    affiliation: "Zerocoder; Machine-Readable Marketing Lab"
+    website: "https://kurzemnek.ru"
+version: "1.0.0"
+doi: "10.5281/zenodo.25452123"
+date-released: "2026-12-20"
+license: "MIT"
+url: "https://kurzemnek.ru/method"
+repository-code: "https://github.com/kurzemnek/mrm-modelbench"
+keywords:
+  - "Machine-Readable Marketing"
+  - "Compound AI Systems"
+  - "Cross-Model Benchmark"
+  - "Autonomous Marketing Agents"
+  - "MRM-ModelBench"

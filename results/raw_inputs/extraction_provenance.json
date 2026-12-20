@@ -1,0 +1,38 @@
+{
+  "schema": "mrm.modelbench.raw_ledgers_provenance.v1",
+  "extracted_at_utc": "2026-12-20T12:43:00Z",
+  "anonymization": "Salted SHA-256 16-hex identifiers (`mrm-mb-v1:<id>`); zero PII, zero filesystem paths, zero credentials, zero CRM identifiers.",
+  "streams": {
+    "stream1_codex_sessions.jsonl": {
+      "source_instrument": "Codex CLI local JSONL session & archived_sessions logs (`session_meta` + monotonic `token_count.info.total_token_usage` checkpoints)",
+      "parsed_session_files": 2355,
+      "deduplication_rule": "Group by canonical session_meta.payload.id (fallback filename stem); retain maximum monotonic total_token_usage checkpoint; count distinct positive total_tokens checkpoints as LLM steps.",
+      "rows": 1566
+    },
+    "stream2_project_turns.jsonl": {
+      "source_instrument": "Multi-vendor project CLI JSONL transcripts (115 files)",
+      "parsed_jsonl_files": 115,
+      "deduplication_rule": "Deduplicate assistant message turns globally by unique message.id / uuid; exclude synthetic/system entries without model usage.",
+      "rows": 5527
+    },
+    "stream3_goliath_cron_runs.jsonl": {
+      "source_instrument": "Goliath paid-search autopilot `tokens_log.csv` (`2026-07-20..2026-10-01`)",
+      "raw_csv_rows": 69,
+      "exact_duplicate_rows_removed": 1,
+      "deduplication_rule": "Remove exact byte-for-byte duplicate non-zero run row (`2026-09-25` duplicate entry); set effective_llm_turns = 0 on 14 zero-token pre-LLM abort invocations so pre-LLM aborts are never counted as LLM turns.",
+      "rows": 68
+    },
+    "stream4_prometheus_calls.jsonl": {
+      "source_instrument": "Prometheus Lite DeepSeek-V3 `ledger.jsonl`, `*/guard.json`, and `*/verdict.json` (`2026-10-28..2026-12-13`)",
+      "calls_rows": 4563,
+      "guard_rows": 572,
+      "verdict_rows": 563,
+      "deduplication_rule": "Content-derived SHA-256 hash over (ISO-8601 timestamp `at`, article `slug`, `phase`, `prompt_tokens`, `completion_tokens`, `cost`) with zero synthetic line-index salt; all 4,563 call records are cryptographically distinct (4,561 non-zero token calls + 2 zero-token failed/empty calls)."
+    },
+    "stream5_postmortems_230.jsonl": {
+      "source_instrument": "Engineering knowledge vault markdown cards filtered strictly by YAML frontmatter `type: learning`",
+      "classification_rule": "Deterministic keyword taxonomy M1..M6 applied after stripping provenance footer lines (`\u0418\u0437\u0432\u043b\u0435\u0447\u0435\u043d\u043e \u0438\u0437 \u0441\u0435\u0441\u0441\u0438\u0438` / `source_session`); `wired_to_targets_count` counts explicit `wired_to:` YAML targets inside each learning card.",
+      "rows": 230
+    }
+  }
+}

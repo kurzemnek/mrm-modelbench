@@ -1,0 +1,53 @@
+{
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "title": "Architecture Over Model Scale: Longitudinal Multi-Model Failure Telemetry (24.00B Tokens) and Cross-Frontier Evaluation of Machine-Readable Marketing (MRM-ModelBench v1.0)",
+  "creators": [
+    {
+      "name": "Kurzemnek, Valeriy",
+      "affiliation": "Zerocoder; Machine-Readable Marketing Lab (kurzemnek.ru)"
+    }
+  ],
+  "description": "Two-part empirical multi-model study backed by row-level SHA-256 anonymized production ledgers and a 450-run double-blind benchmark (Paper III in the Machine-Readable Marketing MRM v2.0 Working Paper Series). First, we audit 23,997,587,060 (24.00 billion) strictly deduplicated production tokens across four model ecosystems in 2026 (127,381 interactive agent checkpoints on OpenAI GPT Codex CLI, 10,157 non-zero dialogue turns across Historical Claude CLI/cron, OpenAI GPT cross-harness, and Z.ai GLM-5 Thinking CLI, and 4,561 non-zero stateless HTTP API calls on DeepSeek-V3 editorial/repair pipelines = 142,099 strictly non-zero LLM events) alongside 230 production type:learning postmortem cards (229 wired_to targets): monolithic histories spend 94.50%-98.11% of input tokens re-reading cached context (22.06% [15/68] cron invocation abort rate across 64 calendar days), while exactly 90.00% (207/230) of operational failures arise from arithmetic/attribution drift (48.26%, 111/230) and silent API/schema no-ops (41.74%, 96/230). Second, we introduce MRM-ModelBench v1.0 (N = 45 enterprise tasks across all 3 MRM pillars = 30 Tier-1 structured + 15 Tier-2 raw un-annotated multi-table CSV/HTML/JSON tasks x 2 regimes x 5 live model-harness configurations = 450 blind runs, 1,350 pure-SQL-verified field checks). Google Gemini Frontier (High), Google Gemini Flash, and Z.ai GLM-5 Thinking (at max_tokens=12,288, where MRM v2.0 cuts output tokens by -39.38% and latency by -31.89%) co-achieve the 100.00% (45/45) MRM v2.0 ceiling (0.00% critical failures), while even compact Google Gemini Flash-Lite + Full MRM v2.0 (95.56%, closing its unconstrained gap from p = 0.031250 to p = 0.500000) outperforms every unconstrained frontier configuration (max 84.44%; scenario-cluster sign p = 0.002350, 5x45 matrix McNemar p = 1.60e-11).",
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "Machine-Readable Marketing",
+    "MRM v2.0",
+    "Compound AI Systems",
+    "Cross-Model Benchmark",
+    "MRM-ModelBench",
+    "Fresh-Context Critic",
+    "Autonomous Marketing Agents",
+    "Multi-Agent Guardrails",
+    "LLM Failure Taxonomy",
+    "Cache-Reread Overhead"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://kurzemnek.ru/method",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://kurzemnek.ru/proof",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/kurzemnek/mrm-modelbench",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25429504",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25447820",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}
